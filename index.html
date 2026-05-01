@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightBoard – Data Visualization & Analytics Platform</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Flatpickr (Professional Datepicker) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link id="flatpickr-theme-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/light.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/style.css">
+
+    <style>
+        /* Apple-Style Glassmorphism UI */
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-glass: rgba(255, 255, 255, 0.65);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --hover-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            --tab-bg: rgba(255,255,255,0.3);
+            --input-bg: rgba(255,255,255,0.7);
+            --body-overlay: rgba(255,255,255, 0.2);
+        }
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --card-glass: rgba(15, 23, 42, 0.65);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --hover-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            --tab-bg: rgba(15,23,42,0.4);
+            --input-bg: rgba(15,23,42,0.6);
+            --body-overlay: rgba(0,0,0, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            background-image: url('bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            transition: color 0.3s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism Body Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--body-overlay);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: -1;
+        }
+        
+        .text-muted { color: var(--text-muted) !important; }
+
+        /* Glassmorphism Navbar */
+        .navbar {
+            background-color: var(--card-glass) !important;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .navbar-brand { 
+            letter-spacing: -0.5px;
+        }
+
+        /* Apple UI Tabs */
+        .nav-tabs { border-bottom: none; z-index: 10; position: relative;}
+        .nav-tabs .nav-link { 
+            color: var(--text-main); 
+            border: 1px solid var(--card-border); 
+            border-bottom: none; 
+            background-color: var(--tab-bg); 
+            transition: all 0.2s; 
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px 16px 0 0 !important;
+            margin-right: 4px;
+        }
+        .nav-tabs .nav-link:hover { background-color: var(--card-glass); opacity: 0.9;}
+        .nav-tabs .nav-link.active { 
+            color: #3b82f6 !important; 
+            background-color: var(--card-glass) !important; 
+            border-color: var(--card-border) !important;
+            font-weight: 600;
+        }
+
+        /* Apple UI Cards */
+        .card {
+            background-color: var(--card-glass) !important;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--card-border) !important;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: var(--text-main);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--hover-shadow);
+        }
+
+        /* Form Inputs (Apple Style) */
+        .form-control, .form-select, .input-group-text, .flatpickr-input {
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--card-border) !important;
+            color: var(--text-main) !important;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        .form-control:focus, .form-select:focus, .flatpickr-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25) !important;
+            border-color: #3b82f6 !important;
+        }
+        /* Navbar Selects specifically */
+        .navbar .input-group-text, .navbar .form-select {
+            border-radius: 0;
+            background-color: var(--input-bg) !important;
+        }
+        .navbar .input-group > :first-child { border-radius: 12px 0 0 12px; }
+        .navbar .input-group > :last-child { border-radius: 0 12px 12px 0; }
+
+        /* Table (Apple Style) */
+        .table { color: var(--text-main); vertical-align: middle; --bs-table-bg: transparent; --bs-table-hover-bg: rgba(0,0,0,0.03); }
+        .table th { border-bottom: 2px solid var(--card-border); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+        .table td, .table th { background-color: transparent !important; }
+        .table td { border-bottom: 1px solid var(--card-border); }
+        [data-theme="dark"] .table { --bs-table-hover-bg: rgba(255,255,255,0.05); }
+
+        /* Toast Container */
+        .toast-container { position: fixed; top: 80px; right: 20px; z-index: 1055; }
+
+        /* Skeleton Loading Animation */
+        .skeleton {
+            background: linear-gradient(90deg, var(--card-border) 25%, var(--tab-bg) 50%, var(--card-border) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 12px;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg px-4 py-3 mb-3 sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand d-flex align-items-center gap-2" style="padding-top: 0; padding-bottom: 0;">
+                <img src="logo.png" alt="InsightBoard Logo" style="height: 42px; width: 42px; object-fit: contain; border-radius: 12px;">
+                <strong style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #ec4899;">Insight<span style="color: #3b82f6;">Board</span></strong>
+            </span>
+            <div class="d-flex align-items-center gap-3">
+                
+                <!-- Filters -->
+                <div class="input-group input-group-sm shadow-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-calendar"></i></span>
+                    <select id="filterMonth" class="form-select">
+                        <option value="All">All Months</option>
+                    </select>
+                </div>
+                <div class="input-group input-group-sm shadow-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-layer-group"></i></span>
+                    <select id="filterCategory" class="form-select">
+                        <option value="All">All Categories</option>
+                    </select>
+                </div>
+                
+                <!-- Export Button -->
+                <button id="exportBtn" onclick="exportDashboard()" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-bold text-nowrap">
+                    <i class="fa-solid fa-camera me-2"></i> Export
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded-circle shadow-sm" style="width: 36px; height: 36px;">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dataset Tabs -->
+    <div class="container-fluid px-md-4">
+        <ul class="nav nav-tabs" id="workspaceTabs" style="padding-left: 10px;">
+            <!-- Rendered by JS -->
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid px-md-4 pb-4 pt-3" style="min-height: 80vh;">
+        <div class="row g-4">
+            
+            <!-- LEFT PANEL: Input & Data Table -->
+            <div class="col-xl-3 col-lg-4">
+                
+                <!-- Input Form -->
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bolder text-uppercase m-0 text-muted" style="letter-spacing: 0.5px; font-size: 0.85rem;">
+                            <i class="fa-solid fa-plus text-primary me-2"></i> Add Record
+                        </h6>
+                    </div>
+                    
+                    <form id="dataForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small mb-1">Month & Year</label>
+                            <!-- Flatpickr Date Input -->
+                            <input type="text" id="entryDate" class="form-control form-control-sm" placeholder="Select Month..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small mb-1">Category</label>
+                            <!-- Custom Category Select Dropdown -->
+                            <select id="entryCategory" class="form-select form-select-sm" required>
+                                <option value="" disabled selected>Select category...</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Food">Food</option>
+                                <option value="Software">Software</option>
+                                <option value="Services">Services</option>
+                                <option value="Other" class="fw-bold text-primary">Custom Category...</option>
+                            </select>
+                            <!-- Hidden input for custom category -->
+                            <input type="text" id="customCategoryInput" class="form-control form-control-sm mt-2 d-none" placeholder="Type custom category name...">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted fw-semibold small mb-1">Revenue ($)</label>
+                            <input type="number" id="entryAmount" class="form-control form-control-sm" min="0" step="0.01" placeholder="0.00" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold py-2 shadow-sm ripple rounded-pill">
+                            Submit Data
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Data Table -->
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bolder text-uppercase m-0 text-muted" style="letter-spacing: 0.5px; font-size: 0.85rem;">
+                            <i class="fa-solid fa-table-list text-primary me-2"></i> Recent Entries
+                        </h6>
+                        <button type="button" onclick="window.clearAllData()" class="btn btn-sm btn-outline-danger py-0 px-2" title="Wipe Dataset" style="border-radius: 8px;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-hover table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Analytics Dashboard -->
+            <div class="col-xl-9 col-lg-8" id="dashboardContent" style="padding: 10px;">
+                
+                <!-- KPI Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-3 col-sm-6">
+                        <div class="card p-4 stat-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Total Entries</div>
+                                    <h3 class="fw-bolder mb-0 count-up" id="kpiEntries">0</h3>
+                                </div>
+                                <div class="fs-3 text-primary bg-primary bg-opacity-10 rounded p-3"><i class="fa-solid fa-database"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-sm-6">
+                        <div class="card p-4 stat-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Total Revenue</div>
+                                    <h3 class="fw-bolder mb-0 count-up" id="kpiRevenue">$0</h3>
+                                </div>
+                                <div class="fs-3 text-success bg-success bg-opacity-10 rounded p-3"><i class="fa-solid fa-sack-dollar"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-sm-6">
+                        <div class="card p-4 stat-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Avg. Revenue</div>
+                                    <h3 class="fw-bolder mb-0 count-up" id="kpiAvg">$0</h3>
+                                </div>
+                                <div class="fs-3 text-info bg-info bg-opacity-10 rounded p-3"><i class="fa-solid fa-chart-line"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-sm-6">
+                        <div class="card p-4 stat-card h-100">
+                            <div class="d-flex justify-content-between align-items-center" style="overflow: hidden;">
+                                <div style="min-width: 0;">
+                                    <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Top Category</div>
+                                    <h4 class="fw-bolder mb-0" id="kpiTop" style="word-wrap: break-word; font-size: 1.25rem;">-</h4>
+                                </div>
+                                <div class="fs-3 text-warning bg-warning bg-opacity-10 rounded p-3 ms-2 flex-shrink-0"><i class="fa-solid fa-crown"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State Message -->
+                <div id="emptyState" class="card p-5 text-center d-none" style="min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                    <div>
+                        <i class="fa-solid fa-box-open text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+                        <h4 class="fw-bold">No Data Found in this Dataset</h4>
+                        <p class="text-muted">Adjust your filters or add new entries to generate insights.</p>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div id="chartsContainer">
+                    <div class="row g-4 mb-4">
+                        <div class="col-xl-8">
+                            <div class="card p-4 h-100">
+                                <h6 class="fw-bolder mb-4 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.85rem;">Monthly Revenue</h6>
+                                <div class="chart-wrapper skeleton" id="barSkeleton" style="height: 250px;"></div>
+                                <div style="height: 250px; position: relative;">
+                                    <canvas id="barChart" class="d-none"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4">
+                            <div class="card p-4 h-100">
+                                <h6 class="fw-bolder mb-4 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.85rem;">Category Distribution</h6>
+                                <div class="chart-wrapper skeleton" id="pieSkeleton" style="height: 250px;"></div>
+                                <div style="height: 250px; position: relative;">
+                                    <canvas id="pieChart" class="d-none"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-4 mb-4">
+                        <h6 class="fw-bolder mb-4 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.85rem;">Performance Trend</h6>
+                        <div class="chart-wrapper skeleton" id="lineSkeleton" style="height: 250px;"></div>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="lineChart" class="d-none"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- html2canvas for image export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Flatpickr (Professional Datepicker) -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/index.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
